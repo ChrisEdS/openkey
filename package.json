@@ -3,12 +3,23 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "description": "Read musical key, tempo, and energy from audio, and write the chosen tags back into MP3s.",
+  "author": "ChrisEdS",
+  "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "electron:compile": "node scripts/compile-electron.mjs",
+    "electron:dev": "npm run electron:compile && node electron/dev.mjs",
+    "electron:smoke": "npm run electron:compile && node scripts/smoke-desktop.mjs",
+    "electron:build": "npm run build && npm run electron:compile && node scripts/electron-build.mjs",
+    "electron:build:mac": "npm run build && npm run electron:compile && node scripts/electron-build.mjs --mac",
+    "electron:build:win": "npm run build && npm run electron:compile && node scripts/electron-build.mjs --win",
+    "electron:build:linux": "npm run build && npm run electron:compile && node scripts/electron-build.mjs --linux",
+    "icon": "node scripts/render-icon.mjs"
   },
   "dependencies": {
     "essentia.js": "^0.1.3",
@@ -20,9 +31,54 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
+    "electron": "^45.3.2",
+    "electron-builder": "^26.18.0",
     "oxlint": "^1.81.0",
     "typescript": "~6.0.2",
     "vite": "^8.3.0",
     "vitest": "^5.0.4"
+  },
+  "build": {
+    "appId": "app.chriseds.openkey",
+    "productName": "openkey",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asar": true,
+    "protocols": [
+      {
+        "name": "openkey",
+        "schemes": [
+          "openkey"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "build/icon.png",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Audio",
+      "target": [
+        "AppImage"
+      ]
+    }
   }
 }

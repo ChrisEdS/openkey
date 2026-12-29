@@ -32,6 +32,35 @@ docker compose up --build
 
 Open [http://localhost:8080](http://localhost:8080). Docker only builds and serves the static UI. Folder pick and MP3 writes still need Chrome (or Chromium with the File System Access API) in the browser; the container does not mount your music library or analyze files on the server.
 
+## Desktop
+
+The desktop app is the same page inside Electron, so folder pick, in-place MP3 writes, and the Essentia worker stay in Chromium. Tauri is not used: its macOS web view is WebKit, and this app needs the File System Access API.
+
+```bash
+npm install
+npm run electron:dev
+```
+
+That compiles the shell, starts Vite on [http://127.0.0.1:5173](http://127.0.0.1:5173) when the port is free, and opens a window. If Vite is already running there, the shell reuses it. Quit the window to stop the shell. A Vite process started by `electron:dev` stops with it. One you started yourself keeps running.
+
+Logs and other shell files go in the platform user-data directory (`app.getPath("userData")`), under a `logs` folder. The track list still lives in memory. Remembered folders stay in IndexedDB for that desktop origin, which is separate from a browser tab.
+
+```bash
+npm run electron:build:mac
+npm run electron:build:win
+npm run electron:build:linux
+```
+
+`npm run electron:build` packages the current operating system. macOS gets a dmg and a zip, Windows an NSIS installer, Linux an AppImage. Builds are unsigned unless you set `OPENKEY_SIGN=1` and provide your own Apple or Windows certificate to electron-builder. Do not commit certificates. There is no auto-update server in this version.
+
+`openkey://` focuses the running window. It does not open a remote page. Sponsor and profile links open in the browser only when they point at `https://github.com/sponsors` or `https://github.com/ChrisEdS`.
+
+The desktop build includes essentia.js (AGPL-3.0). Shipping the app means those license terms apply, including offering the source.
+
+Analysis does not need a network connection. The app does not install a custom proxy or trust extra certificates. A bad TLS certificate is rejected.
+
+Manual checks and limits: [docs/desktop-checklist.md](docs/desktop-checklist.md).
+
 ## What a row means
 
 | Column | What it is |

@@ -23,7 +23,14 @@ interface DirectoryPickerOptions {
   startIn?: FileSystemHandle | "desktop" | "documents" | "downloads" | "music" | "pictures" | "videos"
 }
 
+interface OpenKeyDesktop {
+  getPaths: () => Promise<{ userData: string; logs: string }>
+  getVersion: () => Promise<string>
+  openExternal: (url: string) => Promise<boolean>
+}
+
 interface Window {
+  openkeyDesktop?: OpenKeyDesktop
   showOpenFilePicker?: (options?: OpenFilePickerOptions) => Promise<FileSystemFileHandle[]>
   showDirectoryPicker?: (options?: DirectoryPickerOptions) => Promise<FileSystemDirectoryHandle>
 }

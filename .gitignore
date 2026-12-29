@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 public/sample.mp3
 dist
+dist-electron
+release
 .env
 .env.*
 *.pem
