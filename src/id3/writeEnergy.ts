@@ -55,6 +55,12 @@ export function shouldSkipStoredKey(stored: Pick<StoredKey, "keyLabel" | "openKe
   return stored.keyLabel != null || stored.openKey != null
 }
 
+/** True when EnergyLevel is an integer from 1 to 10. A key or a comment alone is not energy. */
+export function hasStoredEnergy(stored: Pick<StoredKey, "energy"> | null | undefined): boolean {
+  const energy = stored?.energy
+  return energy != null && Number.isInteger(energy) && energy >= 1 && energy <= 10
+}
+
 export type FinishedScan = {
   brightness: number | null
   shape: string | null

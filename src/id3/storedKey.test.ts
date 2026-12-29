@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { id3PrefixLength, isBulkRescanTarget, mergeShown, readStoredKey, readStoredKeyFile, shouldSkipAnalysis, shouldSkipStoredKey } from "./writeEnergy.ts"
+import { hasStoredEnergy, id3PrefixLength, isBulkRescanTarget, mergeShown, readStoredKey, readStoredKeyFile, shouldSkipAnalysis, shouldSkipStoredKey } from "./writeEnergy.ts"
 
 const audio = [0xff, 0xfb, 0x90, 0x64]
 
@@ -32,6 +32,24 @@ describe("shouldSkipStoredKey", () => {
   it("recognizes a stored key and ignores an untagged file", () => {
     expect(shouldSkipStoredKey({ keyLabel: "A minor", openKey: "8A" })).toBe(true)
     expect(shouldSkipStoredKey({ keyLabel: null, openKey: null })).toBe(false)
+  })
+})
+
+describe("hasStoredEnergy", () => {
+  it("accepts EnergyLevel from 1 to 10 and ignores a key or a comment", () => {
+    expect(hasStoredEnergy({ energy: 7 })).toBe(true)
+    expect(hasStoredEnergy({ energy: 1 })).toBe(true)
+    expect(hasStoredEnergy({ energy: 10 })).toBe(true)
+    expect(hasStoredEnergy({ energy: null })).toBe(false)
+    expect(hasStoredEnergy({ energy: 0 })).toBe(false)
+    expect(hasStoredEnergy({ energy: 11 })).toBe(false)
+    expect(hasStoredEnergy(null)).toBe(false)
+    const comment = frame("COMM", [0, ...chars("eng"), 0, ...chars("8A - Energy 7 Intro")])
+    expect(hasStoredEnergy(readStoredKey(tag([comment])))).toBe(false)
+    const energy = frame("TXXX", [0, ...chars("EnergyLevel"), 0, ...chars("7"), 0])
+    expect(hasStoredEnergy(readStoredKey(tag([energy])))).toBe(true)
+    const keyOnly = readStoredKey(tag([textFrame("TKEY", "8A")]))
+    expect(hasStoredEnergy(keyOnly)).toBe(false)
   })
 })
 

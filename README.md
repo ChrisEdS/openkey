@@ -22,7 +22,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). Drop audio or a folder on the page, or choose files or folders. Several folders can be queued, including their subfolders. A dropped folder is readable immediately. Editing needs one allow: Chrome asks once per folder, not once per file. Choose folders asks for one folder at a time; cancel when you are done. Analysis runs one file at a time. A key already in the file is shown at once. BPM, energy, brightness, and shape are still calculated unless this session already has them. Brightness and shape stay in the table and CSV only. Rescan tagged re-queues those files. Rescan on a row does the same for that file. Stop finishes the current file so a USB drive can be ejected in Finder. Resume continues the queue. This page cannot eject a drive. If macOS still says the drive is in use, close the tab. A long list stays folded at 20 rows until you show every row. The status filters stay in view.
+Open [http://localhost:5173](http://localhost:5173). Drop audio or a folder on the page, or choose files or folders. Several folders can be queued, including their subfolders. A dropped folder is readable immediately. Editing needs one allow: Chrome asks once per folder, not once per file. Choose folders asks for one folder at a time; cancel when you are done. Analysis runs one file at a time. A key already in the file is shown at once. BPM, energy, brightness, and shape are still calculated unless this session already has them. Quick scan reads the Energy tag first and analyzes only MP3s that have no Energy tag. Those skipped rows keep brightness and shape empty. Brightness and shape stay in the table and CSV only. Rescan tagged re-queues those files. Rescan on a row does the same for that file. Stop finishes the current file so a USB drive can be ejected in Finder. Resume continues the queue. This page cannot eject a drive. If macOS still says the drive is in use, close the tab. A long list stays folded at 20 rows until you show every row. The status filters stay in view.
 
 ## Run with Docker
 
@@ -72,7 +72,7 @@ Manual checks and limits: [docs/desktop-checklist.md](docs/desktop-checklist.md)
 | Energy | A 1–10 intensity score for electronic music. A steady club track lands around 7. A sparser groove lands around 4. This is not a loudness meter, so a brickwalled master does not automatically score high. |
 | Brightness | How much of the signal sits above 5 kHz, from 0 to 1. `0.00` is dark. `1.00` is bright. Shown to two decimals in the table and CSV. |
 | Shape | How the drive changes through the track. **L** stays level, **B** builds, **D** jumps between a quiet stretch and a peak. Hover a letter for the plain-language description. Shown in the table and CSV. |
-| Status | Queued, analyzing, ready, saving, saved, or failed. With auto-save on, an MP3 that still needs folder permission says Waiting to save until Allow editing. A key already in the file shows while the rest is calculated. Remove drops that row. It does not delete the MP3. |
+| Status | Queued, analyzing, ready, saving, saved, or failed. With auto-save on, an MP3 that still needs folder permission says Waiting to save until Allow editing. A key already in the file shows while the rest is calculated. With Quick scan on, an MP3 that already has an Energy tag says Has energy and is not analyzed. Remove drops that row. It does not delete the MP3. |
 
 Brightness and shape are there to read and to download with Save whole table or Save not written. They are not written into the file.
 

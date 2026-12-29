@@ -7,7 +7,7 @@ import { audioPickerTypes, collectAudioEntries, isAudioFile, isMp3Name } from ".
 import { ALL_COLUMNS, trackListCsv, UNWRITTEN_COLUMNS, type TrackListRow } from "./files/trackList.ts"
 import { autoSaveAction, canWrite, containingFolder, ensureWrite, grantedWriteHandle, loadLibraries, mergeFolders, pickFolder, rememberFolder, rememberMp3Paths, saveLibraries, type LibraryAccess } from "./files/library.ts"
 import { queueFolderGroups, waitingIds } from "./files/queue.ts"
-import { formatMixedInKeyComment, isBulkRescanTarget, mergeShown, readStoredKeyFile, shouldSkipAnalysis, writeTags, type StoredKey } from "./id3/writeEnergy.ts"
+import { formatMixedInKeyComment, hasStoredEnergy, isBulkRescanTarget, mergeShown, readStoredKeyFile, shouldSkipAnalysis, writeTags, type StoredKey } from "./id3/writeEnergy.ts"
 import "./App.css"
 
 type TrackStatus = "queued" | "analyzing" | "ready" | "writing" | "written" | "error" | "skipped"
@@ -52,6 +52,9 @@ export default function App() {
   const [autoSave, setAutoSave] = useState(readAutoSave)
   const autoSaveRef = useRef(autoSave)
   autoSaveRef.current = autoSave
+  const [quickScan, setQuickScan] = useState(readQuickScan)
+  const quickScanRef = useRef(quickScan)
+  quickScanRef.current = quickScan
   const selectionRef = useRef<SaveSelection>({ energy: true, key: false, openKey: false, bpm: false, comment: true })
   selectionRef.current = {
     energy: saveEnergy,
@@ -133,6 +136,10 @@ export default function App() {
             const status = track.status === "written" ? "written" : "ready"
             patch(id, { status, stored, rescan: false })
             if (status === "ready") queueReadySave(id)
+            continue
+          }
+          if (quickScanRef.current && !track.rescan && hasStoredEnergy(stored)) {
+            patch(id, { status: "skipped", stored, rescan: false })
             continue
           }
           const analysis = await analyzeFile(file)
@@ -349,6 +356,16 @@ export default function App() {
     if (on) {
       setFilter((current) => (current === "ready" ? "all" : current))
       void saveListed(true)
+    }
+  }
+
+  function toggleQuickScan(on: boolean) {
+    quickScanRef.current = on
+    setQuickScan(on)
+    try {
+      localStorage.setItem("openkey-quickscan", on ? "1" : "0")
+    } catch {
+      // The choice still applies until the page is closed.
     }
   }
 
@@ -776,6 +793,15 @@ export default function App() {
           />
           Auto-save each ready MP3
         </label>
+        <label className="auto-save">
+          <input
+            type="checkbox"
+            checked={quickScan}
+            onChange={(event) => toggleQuickScan(event.target.checked)}
+            title="Read the Energy tag first. Analyze only MP3s that have no Energy tag. Brightness and shape stay empty."
+          />
+          Quick scan
+        </label>
       </fieldset>
 
       <div
@@ -1135,7 +1161,7 @@ function trackSummary(tally: ReturnType<typeof tallyTracks>, autoSave: boolean):
   if (tally.working > 0) parts.push(`${tally.working} working`)
   if (!autoSave && tally.ready > 0) parts.push(`${tally.ready} ready`)
   if (tally.saved > 0) parts.push(`${tally.saved} saved`)
-  if (tally.skipped > 0) parts.push(`${tally.skipped} already tagged`)
+  if (tally.skipped > 0) parts.push(`${tally.skipped} have energy`)
   if (tally.failed > 0) parts.push(`${tally.failed} failed`)
   return `${parts.join(" · ")}.`
 }
@@ -1231,7 +1257,7 @@ function statusLabel(track: Track, autoSave: boolean, canSave = true): string {
   if (track.status === "ready") return "Ready"
   if (track.status === "writing") return "Saving"
   if (track.status === "written") return "Saved"
-  if (track.status === "skipped") return "Already tagged"
+  if (track.status === "skipped") return "Has energy"
   return "Failed"
 }
 
@@ -1324,6 +1350,14 @@ function folderQueueLabel(waiting: number, done: number): string {
 function readAutoSave(): boolean {
   try {
     return localStorage.getItem("openkey-autosave") === "1"
+  } catch {
+    return false
+  }
+}
+
+function readQuickScan(): boolean {
+  try {
+    return localStorage.getItem("openkey-quickscan") === "1"
   } catch {
     return false
   }
